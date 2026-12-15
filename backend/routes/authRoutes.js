@@ -1,22 +1,25 @@
 import express from 'express';
-import { loginUser, registerUser, getMe, logoutUser } from '../controllers/userController.js';
+import {
+  loginUser,
+  registerUser,
+  getMe,
+  updateMe,
+  logoutUser,
+} from '../controllers/authController.js';
 import { auth } from '../middleware/auth.js';
+import { validate } from '../middleware/validate.js';
+import {
+  loginSchema,
+  registerSchema,
+  updateProfileSchema,
+} from '../validators/authSchemas.js';
 
 const router = express.Router();
 
-// Iniciar sesión
-router.post('/login', (req, res, next) => {
-    console.log('Received login request:', req.body);
-    next();
-  }, loginUser);
-
-// Registrar un nuevo usuario
-router.post('/register', registerUser);
-
-// Obtener información del usuario autenticado
+router.post('/register', validate({ body: registerSchema }), registerUser);
+router.post('/login', validate({ body: loginSchema }), loginUser);
 router.get('/me', auth, getMe);
-
-// Cerrar sesión
+router.patch('/me', auth, validate({ body: updateProfileSchema }), updateMe);
 router.post('/logout', logoutUser);
 
 export default router;

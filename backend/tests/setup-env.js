@@ -1,0 +1,9 @@
+process.env.NODE_ENV = 'test';
+process.env.JWT_SECRET = 'test-secret-atelier-inmobiliario-2026-super-seguro';
+process.env.JWT_EXPIRES_IN = '7d';
+process.env.CORS_ORIGINS = 'http://localhost:5173,http://127.0.0.1:5173';
+process.env.AUTH_RATE_LIMIT_MAX = '10000';
+process.env.GLOBAL_RATE_LIMIT_MAX = '10000';
+process.env.CLOUDINARY_CLOUD_NAME = '';
+process.env.CLOUDINARY_API_KEY = '';
+process.env.CLOUDINARY_API_SECRET = '';

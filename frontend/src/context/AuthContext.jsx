@@ -1,65 +1,109 @@
-import { createContext, useState, useEffect } from 'react';
-import PropTypes from 'prop-types';
-import api from '../utils/axiosConfig'; // Asegúrate de tener una instancia de Axios configurada
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import authService from '../services/authService.js';
+import { CAN_PUBLISH_ROLES, TOKEN_KEY } from '../lib/constants.js';
 
-const AuthContext = createContext();
+const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
-  const [token, setToken] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const fetchUser = async () => {
-      const token = localStorage.getItem('token');
-      if (token) {
-        try {
-          const res = await api.get('api/auth/me', {
-            headers: {
-              Authorization: `Bearer ${token}`
-            }
-          });
-          setUser(res.data);
-        } catch (err) {
-          console.error('Error fetching user:', err);
-        }
+    let active = true;
+
+    const restoreSession = async () => {
+      let token;
+      try {
+        token = localStorage.getItem(TOKEN_KEY);
+      } catch {
+        token = null;
       }
-      setLoading(false);
+      if (!token) {
+        if (active) setLoading(false);
+        return;
+      }
+      try {
+        const me = await authService.getMe();
+        if (active) setUser(me);
+      } catch {
+        try {
+          localStorage.removeItem(TOKEN_KEY);
+        } catch {
+          // ignorar
+        }
+        if (active) setUser(null);
+      } finally {
+        if (active) setLoading(false);
+      }
     };
-    fetchUser();
+
+    restoreSession();
+
+    const handleUnauthorized = () => setUser(null);
+    window.addEventListener('atelier:unauthorized', handleUnauthorized);
+    return () => {
+      active = false;
+      window.removeEventListener('atelier:unauthorized', handleUnauthorized);
+    };
   }, []);
 
-  const login = async (email, password) => {
-    try {
-      const res = await api.post('api/auth/login', { email, password });
-      localStorage.setItem('token', res.data.token);
-      setUser(res.data.user);
-      setToken(res.data.token);
-    } catch (err) {
-      console.error('Login error:', err);
-      throw err;
-    }
-  };
+  const login = useCallback(async (email, password) => {
+    const data = await authService.login({ email, password });
+    localStorage.setItem(TOKEN_KEY, data.token);
+    setUser(data.user);
+    return data.user;
+  }, []);
 
-  const logout = () => {
-    try {
-      localStorage.removeItem('token');
-      setUser(null);
-      setToken(null);
-    } catch (err) {
-      console.error('Logout error:', err);
-    }
-  };
-
-  return (
-    <AuthContext.Provider value={{ user, token, login, logout, loading }}>
-      {children}
-    </AuthContext.Provider>
+  const register = useCallback(
+    async (payload) => {
+      await authService.register(payload);
+      return login(payload.email, payload.password);
+    },
+    [login]
   );
+
+  const updateProfile = useCallback(async (payload) => {
+    const updated = await authService.updateProfile(payload);
+    setUser(updated);
+    return updated;
+  }, []);
+
+  const logout = useCallback(async () => {
+    try {
+      await authService.logout();
+    } catch {
+      // El token es stateless: cerramos sesión local igualmente.
+    } finally {
+      try {
+        localStorage.removeItem(TOKEN_KEY);
+      } catch {
+        // ignorar
+      }
+      setUser(null);
+    }
+  }, []);
+
+  const value = useMemo(
+    () => ({
+      user,
+      loading,
+      login,
+      register,
+      updateProfile,
+      logout,
+      isAuthenticated: Boolean(user),
+      canPublish: Boolean(user && CAN_PUBLISH_ROLES.includes(user.role)),
+    }),
+    [user, loading, login, register, updateProfile, logout]
+  );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
 
-AuthProvider.propTypes = {
-  children: PropTypes.node.isRequired,
+export const useAuth = () => {
+  const ctx = useContext(AuthContext);
+  if (!ctx) throw new Error('useAuth debe usarse dentro de AuthProvider');
+  return ctx;
 };
 
 export default AuthContext;

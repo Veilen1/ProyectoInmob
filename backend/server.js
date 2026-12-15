@@ -1,50 +1,32 @@
-import express from 'express';
-import dotenv from 'dotenv';
+import mongoose from 'mongoose';
+import app from './app.js';
 import connectDB from './config/db.js';
-import propertyRoutes from './routes/propertyRoutes.js';
-import authRoutes from './routes/authRoutes.js';
-import cors from 'cors';
-import bodyParser from 'body-parser';
-import morgan from 'morgan';
-import path from 'path';
-import cookieParser from 'cookie-parser';
+import { assertEnv, env } from './config/env.js';
 
-dotenv.config(); // Cargar las variables de entorno
-connectDB();
+const start = async () => {
+  try {
+    assertEnv();
+    await connectDB();
 
-const app = express();
+    const server = app.listen(env.port, () => {
+      console.log(`API escuchando en http://localhost:${env.port} (${env.nodeEnv})`);
+    });
 
-// Middleware
-app.use(cors({
-  origin: 'http://localhost:5173', // Cambia esto al origen de tu frontend
-  methods: ['GET', 'POST', 'DELETE', 'PUT', 'PATCH', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization'],
-  credentials: true
-}));
-app.use(bodyParser.json());
-app.use(morgan('dev'));
-app.use(express.json());
-app.use(cookieParser());
+    const shutdown = async (signal) => {
+      console.log(`\n${signal} recibido. Cerrando servidor...`);
+      server.close(async () => {
+        await mongoose.disconnect();
+        process.exit(0);
+      });
+      setTimeout(() => process.exit(1), 10_000).unref();
+    };
 
-// Rutas de la API
-app.use('/api/properties', propertyRoutes);
-app.use('/api/auth', authRoutes);
+    process.on('SIGINT', () => shutdown('SIGINT'));
+    process.on('SIGTERM', () => shutdown('SIGTERM'));
+  } catch (error) {
+    console.error('No se pudo iniciar la API:', error.message);
+    process.exit(1);
+  }
+};
 
-// Servir archivos estáticos en producción
-if (process.env.NODE_ENV === 'production') {
-  const __dirname = path.resolve();
-  app.use(express.static(path.join(__dirname, '/frontend/build')));
-
-  app.get('*', (req, res) =>
-    res.sendFile(path.resolve(__dirname, 'frontend', 'build', 'index.html'))
-  );
-} else {
-  app.get('/', (req, res) => {
-    res.send('API is running...');
-  });
-}
-
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
-
-export default app;
+start();

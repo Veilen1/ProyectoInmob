@@ -1,50 +1,86 @@
 import Property from '../models/Property.js';
+import { asyncHandler } from '../utils/asyncHandler.js';
+import { ApiError } from '../utils/ApiError.js';
+import { serializeProperty } from '../utils/serializers.js';
+import { buildPropertyFilter } from '../utils/propertyFilter.js';
 
-export const getProperties = async (req, res) => {
-  try {
-    const properties = await Property.find({}).populate('user', 'username email');
-    res.json(properties);
-  } catch (error) {
-    res.status(500).json({ message: 'Error fetching properties' });
+export const canManageProperty = (property, user) =>
+  Boolean(user) && (user.role === 'admin' || String(property.user?._id ?? property.user) === String(user.id));
+
+const populateOwner = { path: 'user', select: 'username phone' };
+
+export const getProperties = asyncHandler(async (req, res) => {
+  const { page, limit, sort, ...filters } = req.validated.query;
+  const filter = buildPropertyFilter(filters);
+  const skip = (page - 1) * limit;
+
+  const [items, total] = await Promise.all([
+    Property.find(filter)
+      .populate(populateOwner)
+      .sort(sort)
+      .skip(skip)
+      .limit(limit)
+      .lean(),
+    Property.countDocuments(filter),
+  ]);
+
+  res.json({
+    items: items.map(serializeProperty),
+    total,
+    page,
+    limit,
+    totalPages: Math.max(1, Math.ceil(total / limit)),
+  });
+});
+
+export const getMyProperties = asyncHandler(async (req, res) => {
+  const items = await Property.find({ user: req.user.id })
+    .populate(populateOwner)
+    .sort('-createdAt')
+    .lean();
+
+  res.json({ items: items.map(serializeProperty), total: items.length });
+});
+
+export const getPropertyById = asyncHandler(async (req, res) => {
+  const property = await Property.findById(req.validated.params.id)
+    .populate(populateOwner)
+    .lean();
+
+  if (!property) throw ApiError.notFound('Propiedad no encontrada');
+  res.json(serializeProperty(property));
+});
+
+export const createProperty = asyncHandler(async (req, res) => {
+  const property = await Property.create({ ...req.validated.body, user: req.user.id });
+  await property.populate(populateOwner);
+
+  res.status(201).json(serializeProperty(property));
+});
+
+export const updateProperty = asyncHandler(async (req, res) => {
+  const property = await Property.findById(req.validated.params.id);
+  if (!property) throw ApiError.notFound('Propiedad no encontrada');
+
+  if (!canManageProperty(property, req.user)) {
+    throw ApiError.forbidden('Solo podés editar propiedades propias');
   }
-};
 
-export const createProperty = async (req, res) => {
-  try {
-    const { title, description, price, bedrooms, bathrooms, location, images } = req.body;
-    const property = new Property({ title, description, price, bedrooms, bathrooms, location, images, user: req.user.id });
-    const createdProperty = await property.save();
-    res.status(201).json(createdProperty);
-  } catch (error) {
-    res.status(500).json({ message: 'Error creating property' });
+  Object.assign(property, req.validated.body);
+  await property.save();
+  await property.populate(populateOwner);
+
+  res.json(serializeProperty(property));
+});
+
+export const deleteProperty = asyncHandler(async (req, res) => {
+  const property = await Property.findById(req.validated.params.id);
+  if (!property) throw ApiError.notFound('Propiedad no encontrada');
+
+  if (!canManageProperty(property, req.user)) {
+    throw ApiError.forbidden('Solo podés eliminar propiedades propias');
   }
-};
 
-export const deleteProperty = async (req, res) => {
-  try {
-    const { id } = req.params;
-    const property = await Property.findById(id);
-
-    if (!property) {
-      return res.status(404).json({ message: 'Property not found' });
-    }
-
-    if (!req.user || !req.user.id || !req.user.role) {
-      return res.status(401).json({ message: 'Authentication required' });
-    }
-
-    if (!property.user) {
-      return res.status(500).json({ message: 'Property does not have an associated user' });
-    }
-
-    if (property.user.toString() !== req.user.id && req.user.role !== 'admin') {
-      return res.status(403).json({ message: 'User not authorized' });
-    }
-
-    await Property.deleteOne({ _id: id });
-    res.status(204).send();
-  } catch (error) {
-    console.error('Error deleting property:', error);
-    res.status(500).json({ message: 'Error deleting property', error: error.message });
-  }
-};
+  await property.deleteOne();
+  res.status(204).send();
+});

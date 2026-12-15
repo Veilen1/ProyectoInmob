@@ -1,5 +1,17 @@
 {
-  "dependencies": {
-    "cookie-parser": "^1.4.7"
+  "name": "atelier-inmobiliario",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Portal inmobiliario MERN — Atelier Inmobiliario (monorepo backend + frontend + e2e)",
+  "scripts": {
+    "install:all": "npm --prefix backend ci && npm --prefix frontend ci && npm --prefix e2e ci",
+    "dev:backend": "npm --prefix backend run dev:demo",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "seed": "npm --prefix backend run seed",
+    "lint": "npm --prefix backend run lint && npm --prefix frontend run lint",
+    "test": "npm --prefix backend test && npm --prefix frontend test",
+    "test:coverage": "npm --prefix backend run test:coverage && npm --prefix frontend run test:coverage",
+    "test:e2e": "npm --prefix frontend run build && npm --prefix e2e test",
+    "audit": "npm --prefix backend audit && npm --prefix frontend audit && npm --prefix e2e audit"
   }
 }

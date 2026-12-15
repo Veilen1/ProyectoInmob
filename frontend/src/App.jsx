@@ -1,54 +1,74 @@
-import React from 'react';
-import { BrowserRouter as Router, Route, Routes, Navigate } from 'react-router-dom';
-import PropertyList from './components/PropertyList';
-import CreateProperty from './components/CreateProperty';
-import Login from './components/Login';
-import Register from './components/Register';
-import Profile from './components/Profile';
-import PrivateRoute from './components/PrivateRoute';
-import Navbar from './components/NavBar';
-import { AuthProvider } from './context/AuthContext';
-import './App.css'; // Importa el archivo CSS
+import { lazy } from 'react';
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { AuthProvider } from './context/AuthContext.jsx';
+import { FavoritesProvider } from './context/FavoritesContext.jsx';
+import { ToastProvider } from './context/ToastContext.jsx';
+import { Layout } from './components/layout/Layout.jsx';
+import { RequireAuth } from './components/layout/RequireAuth.jsx';
 
-function App() {
-  return (
+const HomePage = lazy(() => import('./pages/HomePage.jsx'));
+const PropertiesPage = lazy(() => import('./pages/PropertiesPage.jsx'));
+const PropertyDetailPage = lazy(() => import('./pages/PropertyDetailPage.jsx'));
+const FavoritesPage = lazy(() => import('./pages/FavoritesPage.jsx'));
+const LoginPage = lazy(() => import('./pages/LoginPage.jsx'));
+const RegisterPage = lazy(() => import('./pages/RegisterPage.jsx'));
+const ProfilePage = lazy(() => import('./pages/ProfilePage.jsx'));
+const DashboardPage = lazy(() => import('./pages/DashboardPage.jsx'));
+const PropertyFormPage = lazy(() => import('./pages/PropertyFormPage.jsx'));
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage.jsx'));
+
+const App = () => (
+  <ToastProvider>
     <AuthProvider>
-      <Router>
-        <Navbar />
-        <div className="App">
+      <FavoritesProvider>
+        <BrowserRouter>
           <Routes>
-            <Route path="/" element={<Navigate to="/properties" />} />
-            <Route path="/login" element={<Login />} />
-            <Route path="/register" element={<Register />} />
-            <Route
-              path="/properties"
-              element={
-                <PrivateRoute>
-                  <PropertyList />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/create-property"
-              element={
-                <PrivateRoute>
-                  <CreateProperty />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/me"
-              element={
-                <PrivateRoute>
-                  <Profile />
-                </PrivateRoute>
-              }
-            />
+            <Route element={<Layout />}>
+              <Route path="/" element={<HomePage />} />
+              <Route path="/propiedades" element={<PropertiesPage />} />
+              <Route path="/propiedades/:id" element={<PropertyDetailPage />} />
+              <Route path="/favoritos" element={<FavoritesPage />} />
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/registro" element={<RegisterPage />} />
+              <Route
+                path="/perfil"
+                element={
+                  <RequireAuth>
+                    <ProfilePage />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="/mis-propiedades"
+                element={
+                  <RequireAuth>
+                    <DashboardPage />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="/mis-propiedades/nueva"
+                element={
+                  <RequireAuth>
+                    <PropertyFormPage />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="/mis-propiedades/:id/editar"
+                element={
+                  <RequireAuth>
+                    <PropertyFormPage />
+                  </RequireAuth>
+                }
+              />
+              <Route path="*" element={<NotFoundPage />} />
+            </Route>
           </Routes>
-        </div>
-      </Router>
+        </BrowserRouter>
+      </FavoritesProvider>
     </AuthProvider>
-  );
-}
+  </ToastProvider>
+);
 
 export default App;
