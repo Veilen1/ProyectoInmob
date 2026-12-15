@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Badge } from '../components/ui/Badge.jsx';
 import { Button, buttonClasses } from '../components/ui/Button.jsx';
 import { Input, Textarea } from '../components/ui/Field.jsx';
-import { InlineNotice } from '../components/ui/Feedback.jsx';
+import { InlineNotice, LoadingOverlay } from '../components/ui/Feedback.jsx';
 import { Icons } from '../components/ui/Icons.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useFavorites } from '../context/FavoritesContext.jsx';
@@ -106,6 +106,8 @@ export const ProfilePage = () => {
 
   return (
     <div className="container-page max-w-5xl py-12">
+      <LoadingOverlay open={savingProfile} label="Guardando cambios…" />
+      <LoadingOverlay open={savingPassword} label="Actualizando contraseña…" />
       <div className="flex flex-col gap-6 rounded-2xl border border-line bg-surface p-6 sm:flex-row sm:items-center sm:p-8">
         <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-terracotta font-display text-2xl text-white">
           {getInitials(user.username)}

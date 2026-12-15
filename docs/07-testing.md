@@ -6,8 +6,8 @@
 |-------|-------------|---------|----------|
 | Unitario backend | `node:test` | Serializers, filtros, escapeRegex, validadores Zod, Cloudinary, datos demo, ApiError | incluidos en 50 |
 | Integración API | `node:test` + `supertest` + `mongodb-memory-server` | Auth, perfil, roles, CRUD, permisos, filtros, paginación, uploads, seed, rate limit, errores | 50 tests backend |
-| Componentes / unidades frontend | Vitest + React Testing Library + jsdom | Formato, filtros de URL, formulario Zod, servicios, PropertyCard, Login, Registro, wizard de propiedad | 38 tests |
-| E2E | Playwright (Chromium desktop + Pixel 7) | Catálogo, filtros, detalle, galería, favoritos, 404, mobile, registro, login, wizard con borrador, edición, borrado, admin | 11 tests |
+| Componentes / unidades frontend | Vitest + React Testing Library + jsdom | Formato, filtros de URL, formulario Zod, servicios, PropertyCard, Login, Registro, wizard de propiedad, estados de carga | 41 tests |
+| E2E | Playwright (Chromium desktop + Pixel 7) | Catálogo, filtros, detalle, galería, favoritos, 404, mobile, registro, login, wizard con borrador, edición, borrado, admin, estados de carga con API demorada | 15 tests |
 | CI | GitHub Actions | lint + tests + coverage + build + audit + E2E en cada push/PR | `.github/workflows/ci.yml` |
 
 ## 2. Comandos
@@ -17,9 +17,9 @@
 npm run install:all
 
 npm run lint                 # ESLint backend + frontend
-npm test                     # 50 backend + 38 frontend
+npm test                     # 50 backend + 41 frontend
 npm run test:coverage        # cobertura de ambos
-npm run test:e2e             # build frontend + 11 E2E Playwright
+npm run test:e2e             # build frontend + 15 E2E Playwright (puertos 3100/5199)
 npm run audit                # npm audit en backend, frontend y e2e
 ```
 
@@ -42,7 +42,9 @@ npx playwright install chromium   # primera vez (descarga Chromium)
 
 `npm run test:e2e` compila el frontend (`vite build`) y Playwright levanta automáticamente:
 1. `backend/scripts/dev-demo.js` en `http://127.0.0.1:3100` con `mongodb-memory-server` y seed demo (sin Atlas).
-2. `vite preview` del build en `http://127.0.0.1:5173` con proxy `/api` al backend.
+2. `vite preview` del build en `http://127.0.0.1:5199` con proxy `/api` al backend.
+
+Los servidores E2E usan `reuseExistingServer: false` y puertos dedicados para no chocar con los servidores de desarrollo (3000/5173).
 
 `mongodb-memory-server` descarga el binario de MongoDB la primera vez (~90 s); luego queda cacheado.
 
@@ -67,11 +69,13 @@ npx playwright install chromium   # primera vez (descarga Chromium)
 - **PropertyCard**: jerarquía de datos, expensas/alquiler, favoritos con persistencia y toast, fallback de imagen.
 - **Login / Registro**: validación cliente, login con token + redirección `next` segura (sin open redirect), errores 401/duplicado, registro con auto-login, mostrar/ocultar contraseña.
 - **PropertyFormPage**: bloqueo por validación, flujo completo de 3 pasos con URL de imagen y creación, borrador restaurado, edición con permisos, estado sin permiso para invitados.
+- **Estados de carga**: `LoadingScreen`, `LoadingBar` y `LoadingOverlay` renderizan `role="status"`, `aria-busy` y textos accesibles.
 
 ### E2E (Playwright)
 - `public.spec.js`: home con selección real; búsqueda desde home → URL del catálogo; filtros/orden/paginación/chips/limpiar/vacío; detalle con ficha, galería + lightbox teclado, WhatsApp, Google Maps, favoritos persistentes; 404 y propiedad inexistente; `@mobile`: menú accesible, bottom sheet de filtros y barra inferior de contacto.
 - `auth-publish.spec.js`: registro → invitado con límites de rol → logout; ruta protegida → login → vuelta al destino; inmobiliaria publica con wizard (validación, fotos por URL, vista previa), edita, cancela/confirma borrado y verifica 404; borrador que persiste al recargar.
 - `admin.spec.js`: admin edita y elimina una propiedad de otra cuenta creada vía API.
+- `loading.spec.js`: loader inline en el HTML inicial; catálogo con API demorada (barra “Buscando propiedades…” + skeletons); detalle con “Cargando propiedad…”; overlay “Ingresando…” durante login con API demorada.
 
 ## 5. Checklist manual de release (complementa la automatización)
 

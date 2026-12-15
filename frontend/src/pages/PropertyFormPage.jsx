@@ -3,7 +3,13 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Badge } from '../components/ui/Badge.jsx';
 import { Button, buttonClasses } from '../components/ui/Button.jsx';
 import { Input, Select, Textarea } from '../components/ui/Field.jsx';
-import { EmptyState, ErrorState, InlineNotice, PageLoader } from '../components/ui/Feedback.jsx';
+import {
+  EmptyState,
+  ErrorState,
+  InlineNotice,
+  LoadingOverlay,
+  LoadingScreen,
+} from '../components/ui/Feedback.jsx';
 import { Icons } from '../components/ui/Icons.jsx';
 import { ImageUploader } from '../components/property/ImageUploader.jsx';
 import { PropertyImage } from '../components/property/PropertyImage.jsx';
@@ -279,7 +285,14 @@ export const PropertyFormPage = () => {
   if (!user || !canPublish) return <NoPublishPermission />;
 
   if (isEdit) {
-    if (loadState.status === 'loading') return <PageLoader label="Cargando propiedad…" />;
+    if (loadState.status === 'loading') {
+      return (
+        <LoadingScreen
+          label="Cargando propiedad…"
+          hint="Estamos trayendo los datos de la publicación para que puedas editarla."
+        />
+      );
+    }
     if (loadState.status === 'forbidden') {
       return (
         <div className="container-page py-16">
@@ -777,6 +790,12 @@ export const PropertyFormPage = () => {
           </div>
         </div>
       </form>
+
+      <LoadingOverlay
+        open={submitting}
+        label={isEdit ? 'Guardando cambios…' : 'Publicando propiedad…'}
+        hint="Estamos guardando la publicación. Esto puede tardar unos segundos."
+      />
     </div>
   );
 };

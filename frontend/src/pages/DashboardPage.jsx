@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Badge } from '../components/ui/Badge.jsx';
 import { Button, buttonClasses } from '../components/ui/Button.jsx';
 import { ConfirmDialog } from '../components/ui/Dialog.jsx';
-import { EmptyState, ErrorState, Skeleton } from '../components/ui/Feedback.jsx';
+import { EmptyState, ErrorState, LoadingBar, Skeleton } from '../components/ui/Feedback.jsx';
 import { Icons } from '../components/ui/Icons.jsx';
 import { PropertyImage } from '../components/property/PropertyImage.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -132,7 +132,10 @@ export const DashboardPage = () => {
 
       <div className="mt-8">
         {state.status === 'loading' ? (
-          <DashboardSkeleton />
+          <div aria-busy="true">
+            <LoadingBar label="Cargando tus publicaciones…" className="mb-5" />
+            <DashboardSkeleton />
+          </div>
         ) : state.status === 'error' ? (
           <ErrorState
             title="No pudimos cargar tus propiedades"

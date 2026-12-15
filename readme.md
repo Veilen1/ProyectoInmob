@@ -2,7 +2,7 @@
 
 Portal inmobiliario full-stack (MERN + Vite + Tailwind CSS) para explorar, publicar y gestionar propiedades en venta y alquiler en Argentina. Nació como proyecto de portafolio y quedó refactorizado de punta a punta: seguridad, dependencias, backend único, frontend rediseñado, tests unitarios/de componentes, tests E2E y pipeline de CI.
 
-> **Estado:** funcional y verificado. Backend 50 tests (cobertura ~97%), frontend 38 tests, E2E 11 tests (escritorio + mobile), CI en verde y `npm audit` con 0 vulnerabilidades en los tres paquetes.
+> **Estado:** funcional y verificado. Backend 50 tests (cobertura ~97%), frontend 41 tests, E2E 15 tests (escritorio + mobile), CI en verde y `npm audit` con 0 vulnerabilidades en los tres paquetes.
 
 ---
 
@@ -17,6 +17,7 @@ Portal inmobiliario full-stack (MERN + Vite + Tailwind CSS) para explorar, publi
 - **Wizard de publicación en 3 pasos** (Lo básico → Fotos → Descripción y vista previa) con validación por paso (Zod), resumen de errores con salto al campo, borrador local con autosave/restauración y vista previa en vivo.
 - **Subida real de imágenes a Cloudinary** (plan gratuito) mediante firma generada en el backend; si Cloudinary no está configurado, el formulario permite agregar imágenes por URL sin romperse.
 - **UX/UI híbrido editorial + portal**: paleta papel/tinta/terracota/oliva, tipografías Fraunces + Instrument Sans, tokens de Feima Design / Open Design, responsive mobile-first, estados de carga (skeletons), error con reintento y vacíos con salida, foco visible, `prefers-reduced-motion`, labels y `aria-*`.
+- **Estados de carga en toda la app (pensados para deploy real)**: loader de arranque inline en el HTML antes de montar React, pantalla de carga editorial al cargar chunks de ruta y verificar sesión, barra de progreso superior en cada navegación, skeletons + barras de “Cargando/Actualizando…” en home, catálogo, detalle, favoritos, panel y edición, y overlays bloqueantes al iniciar sesión, registrarse, publicar/guardar una propiedad o actualizar el perfil.
 - **Seguridad**: Helmet, CORS por allowlist, rate limiting global y de auth, validación Zod en el borde, contraseñas con bcrypt, JWT verificado contra usuario vigente en base, sanitización de búsquedas (regex escapada), límite de body y errores sin filtrar detalles internos en producción.
 - **Calidad**: ESLint en backend y frontend, tests con `node:test` + `supertest` + `mongodb-memory-server`, Vitest + React Testing Library, Playwright (Chromium desktop y Pixel 7), CI en GitHub Actions, Dependabot agrupado semanal y auditoría de dependencias en CI.
 
@@ -156,11 +157,11 @@ Desde la raíz:
 npm --prefix backend test
 npm --prefix backend run test:coverage
 
-# Frontend: 38 tests (lógica, servicios, componentes, contexts, formularios)
+# Frontend: 41 tests (lógica, servicios, componentes, contexts, formularios, estados de carga)
 npm --prefix frontend test
 npm --prefix frontend run test:coverage
 
-# E2E: 11 tests Playwright (desktop + mobile), servidores automáticos
+# E2E: 15 tests Playwright (desktop + mobile), servidores automáticos en puertos dedicados
 npm run test:e2e
 
 # Un solo archivo E2E
@@ -169,7 +170,8 @@ npm --prefix e2e test -- tests/public.spec.js
 
 Los tests E2E levantan automáticamente:
 - Backend en `http://127.0.0.1:3100` con MongoDB en memoria y datos demo (`backend/scripts/dev-demo.js`).
-- Frontend buildeado con `vite preview` en `http://127.0.0.1:5173` (proxy `/api` al backend).
+- Frontend buildeado con `vite preview` en `http://127.0.0.1:5199` (proxy `/api` al backend).
+- No reutiliza servidores existentes: podés tener `npm run dev:backend` (3000) y `npm run dev:frontend` (5173) corriendo en paralelo sin conflicto.
 
 La primera vez descargá Chromium para Playwright: `cd e2e && npx playwright install chromium`.
 

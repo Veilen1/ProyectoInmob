@@ -12,11 +12,107 @@ export const Spinner = ({ className = 'h-6 w-6', label = 'Cargando' }) => (
 );
 
 export const PageLoader = ({ label = 'Cargando…' }) => (
-  <div className="flex min-h-[50vh] flex-col items-center justify-center gap-3 text-ink-soft">
-    <Spinner className="h-8 w-8 text-terracotta" label={label} />
-    <p className="text-sm">{label}</p>
+  <LoadingScreen label={label} compact />
+);
+
+export const LoadingScreen = ({
+  label = 'Cargando…',
+  hint,
+  compact = false,
+  className = '',
+}) => (
+  <div
+    role="status"
+    aria-live="polite"
+    aria-busy="true"
+    className={`flex w-full flex-col items-center justify-center px-6 text-center ${
+      compact ? 'py-14' : 'min-h-[58vh] py-20'
+    } ${className}`.trim()}
+  >
+    <span className="relative flex h-16 w-16 items-center justify-center">
+      <span aria-hidden="true" className="absolute inset-0 rounded-full border border-gold/40" />
+      <span
+        aria-hidden="true"
+        className="absolute inset-0 animate-spin rounded-full border-2 border-transparent border-r-terracotta/35 border-t-terracotta"
+      />
+      <svg
+        viewBox="0 0 32 32"
+        className="h-7 w-7 text-terracotta"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        aria-hidden="true"
+      >
+        <path d="M7 25V14a9 9 0 0 1 18 0v11" />
+        <path d="M16 11v14" />
+      </svg>
+    </span>
+    <p className="mt-5 font-display text-2xl text-ink">{label}</p>
+    {hint ? <p className="mt-1.5 max-w-sm text-sm leading-relaxed text-ink-soft">{hint}</p> : null}
+    <span
+      aria-hidden="true"
+      className="mt-5 block h-0.5 w-36 overflow-hidden rounded-full bg-line"
+    >
+      <span className="loading-bar-fill block h-full w-1/2 rounded-full bg-terracotta" />
+    </span>
   </div>
 );
+
+export const LoadingBar = ({ label = 'Cargando…', className = '' }) => (
+  <div
+    role="status"
+    aria-live="polite"
+    className={`flex items-center gap-3 text-xs font-medium text-ink-soft ${className}`.trim()}
+  >
+    <span
+      aria-hidden="true"
+      className="relative h-1 flex-1 overflow-hidden rounded-full bg-line/80"
+    >
+      <span className="loading-bar-fill absolute inset-y-0 left-0 w-1/2 rounded-full bg-terracotta" />
+    </span>
+    <span className="shrink-0">{label}</span>
+  </div>
+);
+
+export const LoadingOverlay = ({ open, label = 'Cargando…', hint }) => {
+  if (!open) return null;
+  return (
+    <div
+      role="status"
+      aria-live="assertive"
+      aria-busy="true"
+      className="fixed inset-0 z-[75] flex items-center justify-center bg-paper/80 px-6 backdrop-blur-sm"
+    >
+      <div className="flex w-full max-w-sm flex-col items-center rounded-2xl border border-line bg-surface px-8 py-8 text-center shadow-[0_24px_60px_rgb(28_25_23_/_0.18)]">
+        <span className="relative flex h-14 w-14 items-center justify-center">
+          <span aria-hidden="true" className="absolute inset-0 rounded-full border border-gold/40" />
+          <span
+            aria-hidden="true"
+            className="absolute inset-0 animate-spin rounded-full border-2 border-transparent border-r-terracotta/35 border-t-terracotta"
+          />
+          <svg
+            viewBox="0 0 32 32"
+            className="h-6 w-6 text-terracotta"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            aria-hidden="true"
+          >
+            <path d="M7 25V14a9 9 0 0 1 18 0v11" />
+            <path d="M16 11v14" />
+          </svg>
+        </span>
+        <p className="mt-4 font-display text-2xl text-ink">{label}</p>
+        {hint ? <p className="mt-1.5 text-sm leading-relaxed text-ink-soft">{hint}</p> : null}
+        <span aria-hidden="true" className="mt-5 block h-0.5 w-32 overflow-hidden rounded-full bg-line">
+          <span className="loading-bar-fill block h-full w-1/2 rounded-full bg-terracotta" />
+        </span>
+      </div>
+    </div>
+  );
+};
 
 export const Skeleton = ({ className = '' }) => (
   <span className={`skeleton block rounded-lg ${className}`.trim()} aria-hidden="true" />

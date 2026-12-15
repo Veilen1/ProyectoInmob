@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Badge } from '../components/ui/Badge.jsx';
 import { Button, buttonClasses } from '../components/ui/Button.jsx';
 import { ConfirmDialog } from '../components/ui/Dialog.jsx';
-import { EmptyState, ErrorState, Skeleton } from '../components/ui/Feedback.jsx';
+import { EmptyState, ErrorState, LoadingBar, Skeleton } from '../components/ui/Feedback.jsx';
 import { Icons } from '../components/ui/Icons.jsx';
 import { FavoriteButton } from '../components/property/FavoriteButton.jsx';
 import { PropertyCard } from '../components/property/PropertyCard.jsx';
@@ -28,7 +28,8 @@ import {
 import { buildMapsUrl, buildWhatsAppUrl } from '../lib/whatsapp.js';
 
 const DetailSkeleton = () => (
-  <div className="container-page py-8" aria-label="Cargando propiedad">
+  <div className="container-page py-8" aria-busy="true">
+    <LoadingBar label="Cargando propiedad…" className="mb-6" />
     <Skeleton className="h-4 w-56" />
     <Skeleton className="mt-6 h-10 w-3/4 max-w-2xl" />
     <Skeleton className="mt-3 h-4 w-64" />

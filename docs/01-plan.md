@@ -84,6 +84,7 @@
 - [x] Wizard de publicación en 3 pasos con borrador local, validación Zod y subida Cloudinary/URL.
 - [x] Accesibilidad: skip link, labels, foco visible, `aria-*`, focus trap, `prefers-reduced-motion`.
 - [x] Imágenes con `loading="lazy"`, `aspect-ratio` y fallback.
+- [x] Pantallas/estados de carga entre pantallas: loader inline inicial, `LoadingScreen` para rutas lazy y sesión, barra de progreso de navegación, skeletons + `LoadingBar` por pantalla y `LoadingOverlay` en envíos de formularios.
 
 **Criterio de aceptación:** instalación limpia y `npm run build` exitoso; flujos registro → login → crear → editar → eliminar → logout verificados por E2E. ✅
 
@@ -92,11 +93,11 @@
 ### Fase 3 — Calidad y pruebas (P1)
 
 - [x] Tests de integración de API (`node:test` + `supertest` + `mongodb-memory-server`): 50 tests (auth, CRUD, permisos, validaciones, uploads, seed, rate limit).
-- [x] Tests de componentes críticos (React Testing Library) para `PropertyCard`, `Login`, `Register` y `PropertyFormPage` (38 tests frontend).
+- [x] Tests de componentes críticos (React Testing Library) para `PropertyCard`, `Login`, `Register`, `PropertyFormPage` y estados de carga (41 tests frontend).
 - [x] ESLint en ambos paquetes; script `npm run lint`.
 - [x] GitHub Actions: install → lint → test → build → audit → E2E (`.github/workflows/ci.yml`).
 - [x] `npm audit --audit-level=high` en CI.
-- [x] Cobertura backend ~97 % (controllers al 100 % de líneas). E2E Playwright: 11 tests desktop + mobile.
+- [x] Cobertura backend ~97 % (controllers al 100 % de líneas). E2E Playwright: 15 tests desktop + mobile (incluye estados de carga con API demorada).
 
 **Criterio de aceptación:** pipeline verde en `main`. ✅
 

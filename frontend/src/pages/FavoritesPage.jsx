@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Button } from '../components/ui/Button.jsx';
-import { EmptyState, ErrorState } from '../components/ui/Feedback.jsx';
+import { EmptyState, ErrorState, LoadingBar } from '../components/ui/Feedback.jsx';
 import { Icons } from '../components/ui/Icons.jsx';
 import { PropertyCard, PropertyCardSkeleton } from '../components/property/PropertyCard.jsx';
 import { useFavorites } from '../context/FavoritesContext.jsx';
@@ -79,10 +79,13 @@ export const FavoritesPage = () => {
 
       <div className="mt-8">
         {data.status === 'loading' || data.status === 'idle' ? (
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {Array.from({ length: Math.min(count, 3) }).map((_, index) => (
-              <PropertyCardSkeleton key={index} />
-            ))}
+          <div aria-busy="true">
+            <LoadingBar label="Cargando tus favoritos…" className="mb-5" />
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {Array.from({ length: Math.min(count, 3) }).map((_, index) => (
+                <PropertyCardSkeleton key={index} />
+              ))}
+            </div>
           </div>
         ) : data.status === 'error' ? (
           <ErrorState

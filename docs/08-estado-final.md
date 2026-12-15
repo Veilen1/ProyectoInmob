@@ -10,9 +10,9 @@
 | `npm --prefix backend test` | ✅ 50/50 tests |
 | `npm --prefix backend run test:coverage` | ✅ ~97 % líneas (controllers/services/utils/validators/middleware) |
 | `npm --prefix frontend run lint` | ✅ sin errores |
-| `npm --prefix frontend test` | ✅ 38/38 tests |
+| `npm --prefix frontend test` | ✅ 41/41 tests |
 | `npm --prefix frontend run build` | ✅ build Vite 8 correcto |
-| `npm run test:e2e` | ✅ 11/11 Playwright (Chromium desktop + Pixel 7) |
+| `npm run test:e2e` | ✅ 15/15 Playwright (Chromium desktop + Pixel 7), incluidos 4 tests de estados de carga con API demorada |
 | `npm audit` backend / frontend / e2e | ✅ 0 vulnerabilidades |
 | `gh api .../dependabot/alerts?state=open` | ✅ 0 alertas abiertas (218 cerradas como `fixed`) |
 | GitHub Actions CI en `main` | ✅ Backend + Frontend + E2E en verde (run `49651142748`) |
@@ -37,6 +37,7 @@
 - Investigación de competidores (Zonaprop, Argenprop, Properati, Idealista, Zillow, Redfin, Airbnb, StreetEasy) y biblioteca local de Feima Design en `docs/ux-research.md`.
 - Paleta papel/tinta/terracota/oliva/dorado, tipografías Fraunces + Instrument Sans, wordmark y sello circular, hero asimétrico, tipografía editorial en precios, tarjetas 4:3 sin carrusel, sidebar sticky de filtros, bottom sheet mobile con CTA sticky, chips removibles, skeletons, estados vacío/error con reintento, toasts, diálogos accesibles, foco visible, `prefers-reduced-motion`.
 - Microcopy en español rioplatense.
+- **Estados de carga (2026-12-15, iteración posterior):** loader de arranque inline en `index.html` (evita pantalla blanca durante la descarga inicial del bundle), `LoadingScreen` editorial para chunks lazy y verificación de sesión, barra de progreso superior `RouteProgress` en cada navegación, `LoadingBar` + skeletons en home/catálogo/detalle/favoritos/panel/edición, indicador “Actualizando resultados…” durante el debounce de filtros/paginación, y `LoadingOverlay` al enviar login, registro, publicación/edición y perfil. Tests: 41 frontend + 15 E2E.
 
 ## 3. Cierre de Dependabot
 

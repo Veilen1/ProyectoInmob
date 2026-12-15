@@ -3,7 +3,7 @@ import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { Logo } from '../components/layout/Logo.jsx';
 import { Button } from '../components/ui/Button.jsx';
 import { Input } from '../components/ui/Field.jsx';
-import { InlineNotice } from '../components/ui/Feedback.jsx';
+import { InlineNotice, LoadingOverlay } from '../components/ui/Feedback.jsx';
 import { Icons } from '../components/ui/Icons.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
@@ -76,6 +76,11 @@ export const RegisterPage = () => {
 
   return (
     <div className="grid min-h-[calc(100vh-68px)] lg:grid-cols-[1fr_1fr]">
+      <LoadingOverlay
+        open={submitting}
+        label="Creando tu cuenta…"
+        hint="Estamos preparando tu espacio en Atelier."
+      />
       <aside className="paper-lines relative hidden flex-col justify-between border-r border-line bg-paper-2/70 p-12 lg:flex xl:p-16">
         <Logo />
         <div className="max-w-md">

@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Button, buttonClasses } from '../components/ui/Button.jsx';
 import { Input, Select } from '../components/ui/Field.jsx';
 import { Icons } from '../components/ui/Icons.jsx';
-import { EmptyState, ErrorState } from '../components/ui/Feedback.jsx';
+import { EmptyState, ErrorState, LoadingBar } from '../components/ui/Feedback.jsx';
 import { PropertyCard, PropertyCardSkeleton } from '../components/property/PropertyCard.jsx';
 import { PropertyImage } from '../components/property/PropertyImage.jsx';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
@@ -335,10 +335,13 @@ export const HomePage = () => {
         </div>
 
         {state.status === 'loading' ? (
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            <PropertyCardSkeleton />
-            <PropertyCardSkeleton />
-            <PropertyCardSkeleton />
+          <div aria-busy="true">
+            <LoadingBar label="Cargando selección de la semana…" className="mb-5" />
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              <PropertyCardSkeleton />
+              <PropertyCardSkeleton />
+              <PropertyCardSkeleton />
+            </div>
           </div>
         ) : state.status === 'error' ? (
           <ErrorState

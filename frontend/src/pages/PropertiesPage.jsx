@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { Button } from '../components/ui/Button.jsx';
 import { Select } from '../components/ui/Field.jsx';
 import { Dialog } from '../components/ui/Dialog.jsx';
-import { EmptyState, ErrorState } from '../components/ui/Feedback.jsx';
+import { EmptyState, ErrorState, LoadingBar } from '../components/ui/Feedback.jsx';
 import { Icons } from '../components/ui/Icons.jsx';
 import { Pagination } from '../components/ui/Pagination.jsx';
 import { PropertyCard, PropertyCardSkeleton } from '../components/property/PropertyCard.jsx';
@@ -35,6 +35,7 @@ export const PropertiesPage = () => {
     [filters, page]
   );
   const debouncedParams = useDebouncedValue(apiParams, 300);
+  const isPending = debouncedParams !== apiParams;
   const heading = buildResultsHeading(filters);
   useDocumentTitle(heading);
 
@@ -101,9 +102,11 @@ export const PropertiesPage = () => {
     return () => controller.abort();
   }, [debouncedParams, reloadKey]);
 
-  const countLabel =
-    status === 'loading'
-      ? 'Buscando propiedades…'
+  const isLoadingResults = status === 'loading' || isPending;
+  const countLabel = isLoadingResults
+    ? 'Buscando propiedades…'
+    : status === 'error'
+      ? 'No pudimos cargar los resultados'
       : `${data.total} ${data.total === 1 ? 'propiedad encontrada' : 'propiedades encontradas'}`;
 
   const handleClear = () => {
@@ -160,7 +163,15 @@ export const PropertiesPage = () => {
           <FilterPanel filters={filters} onChange={updateFilters} idPrefix="desktop" />
         </aside>
 
-        <div ref={resultsRef} id="resultados" className="min-w-0 scroll-mt-24">
+        <div
+          ref={resultsRef}
+          id="resultados"
+          aria-busy={isLoadingResults}
+          className="min-w-0 scroll-mt-24"
+        >
+          {isPending ? (
+            <LoadingBar label="Actualizando resultados…" className="mb-5" />
+          ) : null}
           <div className="mb-5 flex items-center gap-3 lg:hidden">
             <Button variant="secondary" onClick={() => setSheetOpen(true)} className="shrink-0">
               <Icons.Sliders className="h-4 w-4" />
@@ -210,10 +221,13 @@ export const PropertiesPage = () => {
           ) : null}
 
           {status === 'loading' ? (
-            <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-              {Array.from({ length: 6 }).map((_, index) => (
-                <PropertyCardSkeleton key={index} />
-              ))}
+            <div role="status" aria-live="polite" aria-busy="true">
+              <span className="sr-only">Cargando propiedades…</span>
+              <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+                {Array.from({ length: 6 }).map((_, index) => (
+                  <PropertyCardSkeleton key={index} />
+                ))}
+              </div>
             </div>
           ) : status === 'error' ? (
             <ErrorState
@@ -241,7 +255,11 @@ export const PropertiesPage = () => {
             )
           ) : (
             <>
-              <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+              <div
+                className={`grid gap-6 transition-opacity duration-200 md:grid-cols-2 xl:grid-cols-3 ${
+                  isPending ? 'pointer-events-none opacity-55' : ''
+                }`}
+              >
                 {data.items.map((property, index) => (
                   <PropertyCard
                     key={property._id}
@@ -270,7 +288,9 @@ export const PropertiesPage = () => {
               Limpiar filtros
             </Button>
             <Button onClick={() => setSheetOpen(false)}>
-              Ver {data.total} {data.total === 1 ? 'propiedad' : 'propiedades'}
+              {isLoadingResults
+                ? 'Ver propiedades'
+                : `Ver ${data.total} ${data.total === 1 ? 'propiedad' : 'propiedades'}`}
             </Button>
           </>
         }

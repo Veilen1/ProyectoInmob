@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const FRONTEND_URL = 'http://127.0.0.1:5173';
+// Puertos dedicados a E2E para no chocar con `npm run dev:frontend` (5173) ni `dev:backend` (3000).
+const FRONTEND_URL = 'http://127.0.0.1:5199';
 const BACKEND_URL = 'http://127.0.0.1:3100';
 
 export default defineConfig({
@@ -36,23 +37,23 @@ export default defineConfig({
       cwd: '..',
       url: `${BACKEND_URL}/api/health`,
       timeout: 120_000,
-      reuseExistingServer: !process.env.CI,
+      reuseExistingServer: false,
       env: {
         PORT: '3100',
         NODE_ENV: 'test',
         JWT_SECRET: 'e2e-secret-atelier-inmobiliario-2026-super-seguro',
-        CORS_ORIGINS: `${FRONTEND_URL},http://localhost:5173`,
+        CORS_ORIGINS: `${FRONTEND_URL},http://localhost:5199,http://localhost:5173`,
         CLOUDINARY_CLOUD_NAME: '',
         CLOUDINARY_API_KEY: '',
         CLOUDINARY_API_SECRET: '',
       },
     },
     {
-      command: 'npm --prefix frontend run preview -- --host 127.0.0.1 --port 5173 --strictPort',
+      command: 'npm --prefix frontend run preview -- --host 127.0.0.1 --port 5199 --strictPort',
       cwd: '..',
       url: FRONTEND_URL,
       timeout: 120_000,
-      reuseExistingServer: !process.env.CI,
+      reuseExistingServer: false,
       env: {
         VITE_PROXY_TARGET: BACKEND_URL,
       },

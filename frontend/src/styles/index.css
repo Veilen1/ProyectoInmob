@@ -101,6 +101,14 @@
     animation: toast-in 0.25s cubic-bezier(0.2, 0, 0, 1) both;
   }
 
+  .loading-bar-fill {
+    animation: loading-slide 1.15s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+  }
+
+  .route-progress {
+    animation: route-progress 0.75s cubic-bezier(0.2, 0, 0, 1) both;
+  }
+
   .paper-lines {
     background-image: repeating-linear-gradient(
       to bottom,
@@ -157,6 +165,33 @@
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes loading-slide {
+  0% {
+    transform: translateX(-110%);
+  }
+  60% {
+    transform: translateX(120%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+@keyframes route-progress {
+  0% {
+    transform: scaleX(0);
+    opacity: 1;
+  }
+  55% {
+    transform: scaleX(0.82);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
   }
 }
 
