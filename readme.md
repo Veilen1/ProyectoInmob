@@ -119,9 +119,12 @@ Abrí <http://localhost:5173>. La base en memoria se reinicia y se seedea en cad
 
 El backend firma la subida y el navegador sube el archivo directamente a Cloudinary; el API Secret nunca se expone. La app acepta JPG, PNG y WebP de hasta 8 MB, máximo 10 imágenes por propiedad, con reordenar/portada en el wizard.
 
-1. Creá una cuenta gratuita en <https://cloudinary.com> (plan Free, suficiente para demo/portafolio).
+La cuenta gratuita ya fue creada y las credenciales están cargadas en `backend/.env` local (y preparadas para Vercel). El flujo de firma + upload real fue probado contra Cloudinary con éxito.
+
+Para replicarlo en otro entorno:
+1. Creá una cuenta gratuita en <https://cloudinary.com> (plan Free) o usá la existente.
 2. En **Dashboard** copiá **Cloud Name**, **API Key** y **API Secret**.
-3. Agregalos en `backend/.env` (y en las variables de entorno de Vercel para producción):
+3. Agregalos en `backend/.env` y en las variables de entorno de Vercel:
    ```env
    CLOUDINARY_CLOUD_NAME=tu_cloud_name
    CLOUDINARY_API_KEY=tu_api_key
@@ -224,15 +227,15 @@ Checklist post-deploy: `GET https://tu-backend.vercel.app/api/health` debe devol
 
 Se detectaron y removieron del repositorio (y de todo el historial de Git) credenciales reales que estaban versionadas: `backend/.env.vercel.local` (con `MONGO_URI`, `JWT_SECRET` y `VERCEL_OIDC_TOKEN`), `backend/.env` y `frontend/.env`. También se eliminó el frontend que exponía variables de backend con prefijo `VITE_` y se regeneró el `JWT_SECRET` local.
 
-**Acciones humanas pendientes (no se pueden hacer desde el repo):**
-1. **Rotar la contraseña del usuario de MongoDB Atlas** (y usar un usuario dedicado con permisos mínimos).
-2. **Revocar el token OIDC de Vercel** expuesto y regenerarlo solo si se necesita.
-3. **Configurar el nuevo `JWT_SECRET` en Vercel** (el valor nuevo está solo en `backend/.env` local, ignorado por Git) y en cualquier otro entorno. Al cambiarlo se invalidan todos los tokens viejos.
-4. Activar backups en Atlas y revisar la allowlist de IPs.
+**Bloqueantes de seguridad ya ejecutados:**
+- **MongoDB Atlas rotado:** se creó el usuario dedicado `atelier_app`, se eliminó el usuario viejo `Veilen` (`atlasAdmin`) que estaba filtrado y se actualizó `MONGO_URI` al cluster actual. La base quedó seedeada con los datos demo.
+- **Secret Scanning:** la alerta #1 quedó resuelta como `revoked` (la credencial vieja ya no existe).
+- **Cloudinary:** cuenta gratuita creada, credenciales cargadas en `backend/.env` y flujo de upload firmado probado contra Cloudinary.
+- **Frontend Vercel:** `proyecto-inmob.vercel.app` deployado; `VITE_API_URL` apunta al backend `proyecto-inmob-api.vercel.app` y se quitaron `JWT_SECRET`/`MONGO_URI` del proyecto frontend.
+
+**Pendiente:** crear el proyecto backend `proyecto-inmob-api` en Vercel (requiere que el dueño complete una verificación de identidad con passkey/autenticador/código de recuperación), importar las variables preparadas y redeployar el frontend. Luego activar backups en Atlas y revisar allowlist de IPs.
 
 Las **alertas de Dependabot se cerraron** (0 abiertas, 218 como `fixed`) actualizando todas las dependencias a versiones parcheadas y regenerando lockfiles limpios (`npm audit` = 0 vulnerabilidades). Dependabot queda configurado semanal y agrupado para reducir ruido, y el repo tiene CI + auditoría en cada push.
-
-> **Alerta de secret scanning #1:** GitHub mantiene 1 alerta abierta por la `MONGO_URI` vieja que apunta a un commit anterior (`8421ef1`, ya eliminado de `main` pero cacheado por GitHub en el PR #1 cerrado). Al rotar la contraseña de Atlas la credencial queda inutilizada; luego resolvé la alerta como **Revoked** (pasos en [`docs/08-estado-final.md`](docs/08-estado-final.md) §3).
 
 Detalle completo en [`docs/04-seguridad.md`](docs/04-seguridad.md) y [`docs/08-estado-final.md`](docs/08-estado-final.md).
 

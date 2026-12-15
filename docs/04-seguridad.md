@@ -1,6 +1,6 @@
 # Seguridad
 
-> **Estado al 2026-12-15:** historial purgado con `git-filter-repo` + force-push; `backend/.env.vercel.local`, `backend/.env` y `frontend/.env` eliminados del repo y del historial; `JWT_SECRET` local regenerado; Dependabot alerts/security updates, secret scanning y push protection activados; CI con `npm audit`; 0 vulnerabilidades. **Pendiente humano:** rotar contraseña de Atlas, revocar token OIDC de Vercel y cargar el nuevo `JWT_SECRET` en Vercel. Ver `docs/08-estado-final.md`.
+> **Estado al 2026-12-15 (actualizado):** historial purgado con `git-filter-repo` + force-push; `.env*` eliminados del repo y del historial; **Atlas rotado** (usuario viejo `Veilen` eliminado, nuevo usuario dedicado `atelier_app`, `MONGO_URI` actualizado y base seedeada); **Cloudinary** configurado y upload firmado probado; alerta de **Secret Scanning #1 resuelta como `revoked`**; Dependabot alerts/security updates, secret scanning y push protection activos; CI con `npm audit`; 0 vulnerabilidades. **Pendiente:** crear el proyecto backend en Vercel (requiere verificación de identidad del dueño), importar las variables preparadas y redeployar el frontend. Ver `docs/08-estado-final.md`.
 
 ## 1. Incidente: secretos versionados
 
