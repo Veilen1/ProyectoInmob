@@ -20,7 +20,9 @@
 | MongoDB Atlas | ✅ credencial rotada, usuario dedicado `atelier_app`, usuario viejo `Veilen` eliminado |
 | Cloudinary | ✅ cuenta gratuita creada vía GitHub SSO; subida firmada real probada (upload + cleanup OK) |
 | Deploy frontend | ✅ `https://proyecto-inmob.vercel.app` (proyecto Vercel `proyecto-inmob`, root `frontend`) |
-| Deploy backend | ⏳ pendiente de verificación de identidad en Vercel para crear el proyecto `proyecto-inmob-api` (root `backend`) |
+| Deploy backend | ✅ `https://atelier-inmob-api.vercel.app` (proyecto Vercel `atelier-inmob-api`, root `backend`) |
+| Producción — API | ✅ `/api/health` → `{ status: "ok", db: "connected" }`; `/api/uploads/status` → `configured: true`; CORS con `https://proyecto-inmob.vercel.app` OK |
+| Producción — smoke test E2E | ✅ Home con 3 propiedades destacadas; login `sofia@atelier.test`; publicación con **subida real a Cloudinary**; detalle con imagen `res.cloudinary.com/u9lewemd/...`; eliminación y verificación de 404; asset de prueba borrado de Cloudinary |
 
 ## 2. Qué se corrigió
 
@@ -44,11 +46,11 @@
 - Se probó el flujo real completo: firma desde `cloudinaryService` → upload multipart a Cloudinary → `secure_url` devuelta → destrucción del asset de prueba. **Upload OK**.
 - Las mismas variables están preparadas para importar en el proyecto backend de Vercel.
 
-**Vercel:**
-- El proyecto existing `proyecto-inmob` (root `frontend`) está deployado en `https://proyecto-inmob.vercel.app`.
-- Se agregó `VITE_API_URL=https://proyecto-inmob-api.vercel.app/api` (Production) y se eliminaron del proyecto frontend las variables sensibles que estaban de más (`JWT_SECRET`, `MONGO_URI`).
-- Falta crear el proyecto backend `proyecto-inmob-api` (root `backend`, preset Express): Vercel exige una **verificación de identidad** (passkey/autenticador/código de recuperación) para crear proyectos. Las 8 variables de entorno (`MONGO_URI`, `JWT_SECRET`, `NODE_ENV=production`, `CORS_ORIGINS`, `CLOUDINARY_*`) ya están preparadas para importar en un solo paso.
-- Una vez creado el backend, redeployar el frontend para que tome `VITE_API_URL` y verificar el flujo completo en producción.
+**Vercel (deploy completo):**
+- **Frontend:** proyecto `proyecto-inmob` (root `frontend`) deployado en `https://proyecto-inmob.vercel.app`. Se configuró `VITE_API_URL=https://atelier-inmob-api.vercel.app/api` (Production), se eliminaron del proyecto las variables sensibles que estaban de más (`JWT_SECRET`, `MONGO_URI`) y se redeployó con el nuevo entorno.
+- **Backend:** proyecto `atelier-inmob-api` (root `backend`, preset Express) creado tras completar la verificación de identidad de Vercel, con las 8 variables importadas (`MONGO_URI`, `JWT_SECRET`, `NODE_ENV=production`, `CORS_ORIGINS=https://proyecto-inmob.vercel.app,https://www.proyecto-inmob.vercel.app`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `CLOUDINARY_FOLDER`). Primer deploy en producción exitoso (27 s).
+- **Verificación en producción:** `https://atelier-inmob-api.vercel.app/api/health` OK con `db: connected`; catálogo con 14 propiedades (12 demo + 2 previas); login demo; alta de propiedad con subida real a Cloudinary desde el wizard; detalle con imagen servida por Cloudinary; eliminación y 404 posterior. El asset de prueba se destruyó de Cloudinary.
+- Nota: el nombre `proyecto-inmob-api` estaba tomado en Vercel (error "already exists"), por eso el backend quedó como `atelier-inmob-api` y `VITE_API_URL` apunta a esa URL.
 
 ### Funcionalidad
 - Backend único (`app.js`) compartido por `server.js`, `api/index.js` y `api/[...path].js` (Vercel), con `GET/POST/PUT/DELETE`, `GET /mine`, `PATCH /auth/me`, uploads y health check.
@@ -66,11 +68,12 @@
 - **Dependabot:** 0 alertas abiertas (218 `fixed`) tras el push de lockfiles limpios. Configuración semanal agrupada para reducir correos; security updates inmediatos. PR de GitHub Actions (v7) mergeado (PR #2).
 - **Secret Scanning:** alerta #1 (`MongoDB Atlas Database URI with credentials`, commit viejo `8421ef1` de `backend/.env.vercel.local`) resuelta como **`revoked`**. El usuario de Atlas al que referenciaba fue eliminado y la contraseña ya no existe. Opcional: pedir a GitHub Support que purgue vistas cacheadas del PR #1 cerrado.
 
-## 4. Pendientes (requieren una acción puntual)
+## 4. Pendientes (nada bloqueante)
 
-1. **Verificación de identidad en Vercel (passkey/autenticador/código de recuperación)** para crear el proyecto backend `proyecto-inmob-api` (root `backend`) e importar las variables preparadas. Con eso se completa el deploy: backend + redeploy frontend + smoke tests de producción.
-2. Verificar en producción: `GET https://proyecto-inmob-api.vercel.app/api/health`, login demo, catálogo, publicación con subida real a Cloudinary.
-3. Opcional: limpiar en el proyecto frontend de Vercel las variables viejas que quedaron (`VITE_REACT_APP_API_URL`, `PORT`, `NODE_ENV`), activar backups en Atlas, branch protection en `main` y pedir purga a GitHub Support del PR #1.
+- **Opcional / higiene:** en el proyecto frontend de Vercel pueden quedar `NODE_ENV` y `PORT` viejos (no son secretos y no afectan el build); se pueden borrar desde Settings → Environment Variables.
+- **Recomendado:** activar backups en Atlas (hoy figura *Backups Inactive*), revisar la allowlist de IPs (`0.0.0.0/0` está permitido para Vercel) y branch protection en `main` exigiendo CI.
+- **Opcional:** pedir a GitHub Support que purgue las vistas cacheadas del PR #1 cerrado; la alerta ya está `resolved`/`revoked` y la credencial vieja no existe.
+- **Producto (roadmap):** panel de administración de usuarios/roles, recuperación de contraseña/verificación de email, favoritos por usuario en DB, soft delete, SEO avanzado (sitemap/JSON-LD/OG por propiedad), cookies httpOnly + refresh, observabilidad (Sentry/uptime), i18n y TypeScript incremental.
 
 ## 5. Notas técnicas
 

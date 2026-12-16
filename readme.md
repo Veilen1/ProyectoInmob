@@ -207,17 +207,19 @@ Errores consistentes: `{ error, code, details? }` con códigos HTTP 400/401/403/
 
 ## Deploy en Vercel
 
-### Backend (proyecto Vercel 1)
+### Backend (proyecto Vercel `atelier-inmob-api`)
 - **Root Directory:** `backend`
 - **Framework Preset:** Other
-- **Variables de entorno:** `MONGO_URI`, `JWT_SECRET` (nuevo, ≥32 chars), `CORS_ORIGINS=https://tu-frontend.vercel.app`, y opcionalmente `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `CLOUDINARY_FOLDER`.
+- **Variables de entorno:** `MONGO_URI`, `JWT_SECRET` (nuevo, ≥32 chars), `NODE_ENV=production`, `CORS_ORIGINS=https://proyecto-inmob.vercel.app,https://www.proyecto-inmob.vercel.app`, y `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `CLOUDINARY_FOLDER`.
 - `backend/vercel.json` enruta `/api/*` a la función catch-all `api/[...path].js`, que inicializa entorno/conexión una sola vez y delega en `app.js` (misma app que en local).
+- URL de producción: `https://atelier-inmob-api.vercel.app`.
 
-### Frontend (proyecto Vercel 2)
+### Frontend (proyecto Vercel `proyecto-inmob`)
 - **Root Directory:** `frontend`
 - **Build Command:** `npm run build` · **Output Directory:** `dist`
-- **Variable de entorno:** `VITE_API_URL=https://tu-backend.vercel.app/api` (sin barra final). `VITE_DEMO_CREDENTIALS=false` en producción.
+- **Variable de entorno:** `VITE_API_URL=https://atelier-inmob-api.vercel.app/api` (sin barra final). `VITE_DEMO_CREDENTIALS=false` en producción (si no está definida, queda apagado).
 - `frontend/vercel.json` ya incluye el rewrite SPA a `/index.html`.
+- URL de producción: `https://proyecto-inmob.vercel.app`.
 
 Checklist post-deploy: `GET https://tu-backend.vercel.app/api/health` debe devolver `{ status: "ok", db: "connected" }`; probar registro/login, listado y creación de propiedad. Ver [`docs/05-despliegue.md`](docs/05-despliegue.md).
 
@@ -233,7 +235,12 @@ Se detectaron y removieron del repositorio (y de todo el historial de Git) crede
 - **Cloudinary:** cuenta gratuita creada, credenciales cargadas en `backend/.env` y flujo de upload firmado probado contra Cloudinary.
 - **Frontend Vercel:** `proyecto-inmob.vercel.app` deployado; `VITE_API_URL` apunta al backend `proyecto-inmob-api.vercel.app` y se quitaron `JWT_SECRET`/`MONGO_URI` del proyecto frontend.
 
-**Pendiente:** crear el proyecto backend `proyecto-inmob-api` en Vercel (requiere que el dueño complete una verificación de identidad con passkey/autenticador/código de recuperación), importar las variables preparadas y redeployar el frontend. Luego activar backups en Atlas y revisar allowlist de IPs.
+**Deploy en producción (completado):**
+- Frontend: <https://proyecto-inmob.vercel.app> (proyecto `proyecto-inmob`, root `frontend`).
+- Backend: <https://atelier-inmob-api.vercel.app> (proyecto `atelier-inmob-api`, root `backend`), con `MONGO_URI`, `JWT_SECRET`, `CORS_ORIGINS` y `CLOUDINARY_*` configurados en Vercel.
+- Smoke test real en producción: home con catálogo, login demo, publicación con subida real a Cloudinary, detalle, eliminación y 404 verificado.
+
+**Recomendado (no bloqueante):** activar backups en Atlas, revisar allowlist de IPs y branch protection en `main`; opcionalmente limpiar `NODE_ENV`/`PORT` sobrantes del proyecto frontend de Vercel.
 
 Las **alertas de Dependabot se cerraron** (0 abiertas, 218 como `fixed`) actualizando todas las dependencias a versiones parcheadas y regenerando lockfiles limpios (`npm audit` = 0 vulnerabilidades). Dependabot queda configurado semanal y agrupado para reducir ruido, y el repo tiene CI + auditoría en cada push.
 
